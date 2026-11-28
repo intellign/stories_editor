@@ -13,14 +13,12 @@ class TopTextTools extends StatelessWidget {
     var _controlProvider = Provider.of<ControlNotifier>(context, listen: false);
     return Consumer<TextEditingNotifier>(
       builder: (context, editorNotifier, child) {
-        return Container(
-          padding: const EdgeInsets.only(top: 15),
+        // One centred row of tools, docked above the keyboard by TextEditor.
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
-            children: [
-              Expanded(child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                mainAxisSize: MainAxisSize.max,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   /// font family / font color
                   ToolButton(
@@ -139,42 +137,43 @@ class TopTextTools extends StatelessWidget {
                         )),
                   ),
                 ],
-              ),
-              )),
-
-              /// close and create item
-              Container(
-                  margin: EdgeInsets.only(left: 8),
-                  child: GestureDetector(
-                    onTap: onDone,
-                    child: Align(
-                      alignment: Alignment.topRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 10, top: 10),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 6, horizontal: 12),
-                          decoration: BoxDecoration(
-                              color: Colors.transparent,
-                              border:
-                                  Border.all(color: Colors.white, width: 1.5),
-                              borderRadius: BorderRadius.circular(15)),
-                          child: const Text(
-                            'Done',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  )),
-            ],
           ),
         );
       },
+    );
+  }
+}
+
+/// "Done" for the text editor: closes it and places the text.
+class TextEditorDoneButton extends StatelessWidget {
+  final void Function() onDone;
+  const TextEditorDoneButton({Key? key, required this.onDone})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Done',
+      child: Material(
+        color: Colors.white,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onDone,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: 9, horizontal: 18),
+            child: Text(
+              'Done',
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
