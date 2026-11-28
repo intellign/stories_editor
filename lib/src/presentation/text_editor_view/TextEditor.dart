@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:stories_editor/src/domain/models/editable_items.dart';
 import 'package:stories_editor/src/domain/providers/notifiers/control_provider.dart';
@@ -54,75 +53,91 @@ class _TextEditorState extends State<TextEditor> {
                 },
                 child: SizedBox.expand(
                     child: Stack(
-                      children: [
-                        /// text field
-                        const Align(
-                          alignment: Alignment.center,
-                          child: TextFieldWidget(),
-                        ),
+                  children: [
+                    /// text field
+                    const Align(
+                      alignment: Alignment.center,
+                      child: TextFieldWidget(),
+                    ),
 
-                        /// text size
-                        const Align(
-                          alignment: Alignment.centerLeft,
+                    /// text size: left edge, between Done and the toolbar
+                    Positioned(
+                      left: 0,
+                      top: MediaQuery.of(context).padding.top + 64,
+                      bottom: 132,
+                      child: const Align(
+                        alignment: Alignment.centerLeft,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
                           child: SizeSliderWidget(),
                         ),
+                      ),
+                    ),
 
-                        /// top tools
-                        SafeArea(
-                          child: Align(
-                              alignment: Alignment.topCenter,
-                              child: TopTextTools(
-                                onDone: () => _onTap(
-                                    context, controlNotifier, editorNotifier),
-                              )),
+                    /// Done (top right)
+                    SafeArea(
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(0, 8, 14, 0),
+                          child: TextEditorDoneButton(
+                            onDone: () =>
+                                _onTap(context, controlNotifier, editorNotifier),
+                          ),
                         ),
+                      ),
+                    ),
 
-                        /// font family selector (bottom)
-                        Positioned(
-                          bottom: 12,
-                          child: Visibility(
-                            visible: editorNotifier.isFontFamily &&
-                                !editorNotifier.isTextAnimation,
-                            child: const Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Padding(
-                                padding: EdgeInsets.only(bottom: 0),
-                                child: FontSelector(),
-                              ),
+                    /// Tools docked on top of the keyboard: the active picker
+                    /// (font, colour or animation) above one row of tools.
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: GestureDetector(
+                        // Taps on the toolbar must not close the editor.
+                        onTap: () {},
+                        child: Container(
+                          padding: const EdgeInsets.only(top: 28, bottom: 10),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors: [
+                                Colors.black.withOpacity(0.55),
+                                Colors.black.withOpacity(0),
+                              ],
+                            ),
+                          ),
+                          child: SafeArea(
+                            top: false,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 180),
+                                  child: editorNotifier.isTextAnimation
+                                      ? const AnimationSelector(
+                                          key: ValueKey('animation'))
+                                      : editorNotifier.isFontFamily
+                                          ? const FontSelector(
+                                              key: ValueKey('font'))
+                                          : const ColorSelector(
+                                              key: ValueKey('color')),
+                                ),
+                                const SizedBox(height: 12),
+                                TopTextTools(
+                                  onDone: () => _onTap(
+                                      context, controlNotifier, editorNotifier),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-
-                        /// font color selector (bottom)
-                        Positioned(
-                          bottom: 12,
-                          child: Visibility(
-                              visible: !editorNotifier.isFontFamily &&
-                                  !editorNotifier.isTextAnimation,
-                              child: const Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Padding(
-                                  padding: EdgeInsets.only(bottom: 0),
-                                  child: ColorSelector(),
-                                ),
-                              )),
-                        ),
-
-                        /// font animation selector (bottom
-                        Positioned(
-                          bottom: 12,
-                          child: Visibility(
-                              visible: editorNotifier.isTextAnimation,
-                              child: const Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Padding(
-                                  padding: EdgeInsets.only(bottom: 0),
-                                  child: AnimationSelector(),
-                                ),
-                              )),
-                        ),
-                      ],
-                    )),
+                      ),
+                    ),
+                  ],
+                )),
               ),
             );
           },
