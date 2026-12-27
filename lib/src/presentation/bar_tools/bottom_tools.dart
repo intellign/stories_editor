@@ -8,6 +8,7 @@ import 'package:stories_editor/src/domain/providers/notifiers/draggable_widget_n
 import 'package:stories_editor/src/domain/providers/notifiers/scroll_notifier.dart';
 import 'package:stories_editor/src/domain/sevices/save_as_image.dart';
 import 'package:stories_editor/src/presentation/widgets/animated_onTap_button.dart';
+import 'package:stories_editor/src/presentation/widgets/editor_glass.dart';
 import 'package:stories_editor/src/presentation/widgets/color_selector.dart';
 import 'package:stories_editor/src/presentation/utils/constants/app_enums.dart';
 
@@ -194,19 +195,16 @@ class _BottomToolsState extends State<BottomTools> {
                                                       )),
                                                   Container(
                                                     decoration: BoxDecoration(
-                                                        color: Colors.white
-                                                            .withOpacity(0.5),
+                                                        color: Colors.black
+                                                            .withOpacity(0.45),
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(8)),
                                                   ),
-                                                  Transform.scale(
-                                                    scale: 0.7,
-                                                    child: const Icon(
-                                                      Icons.delete,
-                                                      size: 29,
-                                                      color: Colors.black,
-                                                    ),
+                                                  const Icon(
+                                                    Icons.close_rounded,
+                                                    size: 22,
+                                                    color: Colors.white,
                                                   ),
                                                 ])
                                           : Container(
@@ -292,42 +290,15 @@ class _BottomToolsState extends State<BottomTools> {
                         child: Container(
                           alignment: Alignment.centerRight,
                           child: Transform.scale(
-                            scale: 0.9,
+                            scale: 1,
                             child: AnimatedOnTapButton(
                                 onTap: () => _finish(itemNotifier),
                                 child: widget.onDoneButtonStyle ??
-                                    Container(
-                                      padding: const EdgeInsets.only(
-                                          left: 12,
-                                          right: 5,
-                                          top: 4,
-                                          bottom: 4),
-                                      decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          border: Border.all(
-                                              color: Colors.white, width: 1.5)),
-                                      child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: const [
-                                            Text(
-                                              'Share',
-                                              style: TextStyle(
-                                                  color: Colors.white,
-                                                  letterSpacing: 1.5,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w400),
-                                            ),
-                                            Padding(
-                                              padding: EdgeInsets.only(left: 5),
-                                              child: Icon(
-                                                Icons.arrow_forward_ios,
-                                                color: Colors.white,
-                                                size: 15,
-                                              ),
-                                            ),
-                                          ]),
-                                    )),
+                                    FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: EditorNextPill(
+                                            key: const ValueKey('editor-next'),
+                                            busy: _exporting))),
                           ),
                         ),
                       ),
@@ -341,12 +312,19 @@ class _BottomToolsState extends State<BottomTools> {
 
   Widget _preViewContainer({child}) {
     return Container(
-      height: 45,
-      width: 45,
+      height: 46,
+      width: 46,
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(width: 1.4, color: Colors.white)),
-      child: child,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(width: 2, color: Colors.white.withOpacity(.85)),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(.25),
+                blurRadius: 10,
+                offset: const Offset(0, 3)),
+          ]),
+      child: ClipRRect(borderRadius: BorderRadius.circular(10), child: child),
     );
   }
 }

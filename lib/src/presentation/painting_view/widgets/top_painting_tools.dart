@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:stories_editor/src/domain/providers/notifiers/control_provider.dart';
 import 'package:stories_editor/src/domain/providers/notifiers/painting_notifier.dart';
 import 'package:stories_editor/src/presentation/utils/constants/app_enums.dart';
-import 'package:stories_editor/src/presentation/widgets/tool_button.dart';
+import 'package:stories_editor/src/presentation/widgets/editor_glass.dart';
 
 class TopPaintingTools extends StatefulWidget {
   const TopPaintingTools({Key? key}) : super(key: key);
@@ -18,124 +18,88 @@ class _TopPaintingToolsState extends State<TopPaintingTools> {
   Widget build(BuildContext context) {
     return Consumer2<ControlNotifier, PaintingNotifier>(
       builder: (context, controlNotifier, paintingNotifier, child) {
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 20.h),
-          child: Container(
-            color: Colors.transparent,
-            child: Row(
-              mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                /// remove last line
-                if (paintingNotifier.lines.isNotEmpty)
-                  ToolButton(
-                    onTap: paintingNotifier.removeLast,
-                    onLongPress: paintingNotifier.clearAll,
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    backGroundColor: Colors.black12,
-                    child: Transform.scale(
-                        scale: 0.6,
-                        child: const ImageIcon(
-                          AssetImage('assets/icons/return.png',
-                              package: 'stories_editor'),
+        Widget brush(PaintingType type, IconData icon, String label) {
+          final on = paintingNotifier.paintingType == type;
+          return GestureDetector(
+            key: ValueKey('paint-${type.name}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => paintingNotifier.paintingType = type,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                gradient: on ? editorGradient : null,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon, size: 18, color: Colors.white),
+                if (on) ...[
+                  const SizedBox(width: 6),
+                  Text(label,
+                      style: const TextStyle(
                           color: Colors.white,
-                        )),
-                  ),
-
-                /// select pen
-                ToolButton(
-                  onTap: () {
-                    paintingNotifier.paintingType = PaintingType.pen;
-                  },
-                  colorBorder: paintingNotifier.paintingType == PaintingType.pen
-                      ? Colors.black
-                      : Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  backGroundColor:
-                      paintingNotifier.paintingType == PaintingType.pen
-                          ? Colors.white.withOpacity(0.9)
-                          : Colors.black12,
-                  child: Transform.scale(
-                      scale: 1.2,
-                      child: ImageIcon(
-                        const AssetImage('assets/icons/pen.png',
-                            package: 'stories_editor'),
-                        color: paintingNotifier.paintingType == PaintingType.pen
-                            ? Colors.black
-                            : Colors.white,
-                      )),
-                ),
-
-                /// select marker
-                ToolButton(
-                  onTap: () {
-                    paintingNotifier.paintingType = PaintingType.marker;
-                  },
-                  colorBorder:
-                      paintingNotifier.paintingType == PaintingType.marker
-                          ? Colors.black
-                          : Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  backGroundColor:
-                      paintingNotifier.paintingType == PaintingType.marker
-                          ? Colors.white.withOpacity(0.9)
-                          : Colors.black12,
-                  child: Transform.scale(
-                      scale: 1.2,
-                      child: ImageIcon(
-                        const AssetImage('assets/icons/marker.png',
-                            package: 'stories_editor'),
-                        color:
-                            paintingNotifier.paintingType == PaintingType.marker
-                                ? Colors.black
-                                : Colors.white,
-                      )),
-                ),
-
-                /// select neon marker
-                ToolButton(
-                  onTap: () {
-                    paintingNotifier.paintingType = PaintingType.neon;
-                  },
-                  colorBorder:
-                      paintingNotifier.paintingType == PaintingType.neon
-                          ? Colors.black
-                          : Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  backGroundColor:
-                      paintingNotifier.paintingType == PaintingType.neon
-                          ? Colors.white.withOpacity(0.9)
-                          : Colors.black12,
-                  child: Transform.scale(
-                      scale: 1.1,
-                      child: ImageIcon(
-                        const AssetImage('assets/icons/neon.png',
-                            package: 'stories_editor'),
-                        color:
-                            paintingNotifier.paintingType == PaintingType.neon
-                                ? Colors.black
-                                : Colors.white,
-                      )),
-                ),
-
-                /// done button
-                ToolButton(
-                  onTap: () {
-                    controlNotifier.isPainting = !controlNotifier.isPainting;
-                    paintingNotifier.resetDefaults();
-                  },
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  backGroundColor: Colors.black12,
-                  child: Transform.scale(
-                      scale: 0.7,
-                      child: const ImageIcon(
-                        AssetImage('assets/icons/check.png',
-                            package: 'stories_editor'),
-                        color: Colors.white,
-                      )),
-                ),
-              ],
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700)),
+                ],
+              ]),
             ),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+          child: Row(
+            children: [
+              /// undo the last line; hold to clear everything
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 160),
+                opacity: paintingNotifier.lines.isEmpty ? .35 : 1,
+                child: GlassToolButton(
+                  key: const ValueKey('paint-undo'),
+                  icon: Icons.undo_rounded,
+                  onTap: paintingNotifier.removeLast,
+                  onLongPress: paintingNotifier.clearAll,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: .34),
+                  borderRadius: BorderRadius.circular(999),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: .16)),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  brush(PaintingType.pen, Icons.edit_rounded, 'Pen'),
+                  brush(PaintingType.marker, Icons.border_color_rounded,
+                      'Marker'),
+                  brush(PaintingType.neon, Icons.auto_awesome_rounded, 'Neon'),
+                ]),
+              ),
+              const Spacer(),
+              GestureDetector(
+                key: const ValueKey('paint-done'),
+                onTap: () {
+                  controlNotifier.isPainting = !controlNotifier.isPainting;
+                  paintingNotifier.resetDefaults();
+                },
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text('Done',
+                      style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ],
           ),
         );
       },

@@ -220,17 +220,19 @@ Future<bool> exitDialog({
         builder: (BuildContext dialogContext) => BackdropFilter(
             filter: ui.ImageFilter.blur(sigmaX: 5.7, sigmaY: 5.7),
             child: Dialog(
-              backgroundColor: Colors.black.withOpacity(0.7),
+              backgroundColor: const Color(0xEE16171C),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                  side: BorderSide(color: Colors.white.withOpacity(.08))),
               elevation: 10.0,
               insetAnimationDuration: const Duration(milliseconds: 300),
               insetAnimationCurve: Curves.ease,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 23),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Container(
                   padding: const EdgeInsets.only(
-                      top: 25, bottom: 5, right: 15, left: 15),
+                      top: 24, bottom: 14, right: 12, left: 12),
                   alignment: Alignment.center,
-                  height: 280,
                   decoration: BoxDecoration(
                     shape: BoxShape.rectangle,
                     borderRadius: BorderRadius.circular(25),
@@ -243,21 +245,31 @@ Future<bool> exitDialog({
                   ]*/
                   ),
                   child: Column(
-                    mainAxisSize: MainAxisSize.max,
+                    mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                            color: const Color(0xFFFF4D5E).withOpacity(.16),
+                            shape: BoxShape.circle),
+                        child: const Icon(Icons.delete_outline_rounded,
+                            color: Color(0xFFFF6B78), size: 26),
+                      ),
+                      const SizedBox(height: 14),
                       const Text(
-                        'Discard Edits?',
+                        'Discard this story?',
                         style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
                             letterSpacing: 0.5),
                       ),
                       const SizedBox(
-                        height: 20,
+                        height: 8,
                       ),
                       const Text(
-                        "If you go back now, you'll lose all the edits you've made.",
+                        "If you leave now, your edits will be lost.",
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
@@ -266,7 +278,7 @@ Future<bool> exitDialog({
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(
-                        height: 40,
+                        height: 22,
                       ),
 
                       /// discard
@@ -276,24 +288,11 @@ Future<bool> exitDialog({
                           _resetDefaults(context: context);
                           Navigator.of(dialogContext).pop(true);
                         },
-                        child: Container(
-                            width: MediaQuery.of(context).size.width / 1.9,
-                            child: Text(
-                              'Discard',
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.redAccent.shade200,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.1),
-                              textAlign: TextAlign.center,
-                            )),
+                        child: _dialogPill('Discard',
+                            key: const ValueKey('exit-discard'),
+                            color: const Color(0xFFFF4D5E)),
                       ),
-                      const SizedBox(
-                        height: 22,
-                        child: Divider(
-                          color: Colors.white10,
-                        ),
-                      ),
+                      const SizedBox(height: 10),
 
                       /// save and exit
                       showSaveDraftOption == false
@@ -326,8 +325,7 @@ Future<bool> exitDialog({
                                     await recordCallback!(null, false, false);
                                     _dispose(
                                         context: dialogContext,
-                                        message:
-                                            'Successfully saved'); //add error- check response
+                                        message: 'Draft saved'); //add error- check response
                                   } else {
                                     /// save image
                                     var response = await takePicture(
@@ -339,7 +337,7 @@ Future<bool> exitDialog({
                                     if (response) {
                                       _dispose(
                                           context: dialogContext,
-                                          message: 'Successfully saved');
+                                          message: 'Draft saved');
                                       if (saveDraftCallback != null &&
                                           response is String) {
                                         saveDraftCallback(response);
@@ -347,36 +345,22 @@ Future<bool> exitDialog({
                                     } else {
                                       _dispose(
                                           context: dialogContext,
-                                          message: 'Error');
+                                          message: "Couldn't save. Try again.");
                                     }
                                   }
                                 } else {
                                   _dispose(
                                       context: dialogContext,
-                                      message: 'Draft Empty');
+                                      message: 'Nothing to save yet');
                                 }
                               },
-                              child: Container(
-                                  width:
-                                      MediaQuery.of(context).size.width / 1.9,
-                                  child: Text(
-                                    'Save Draft',
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 0.5),
-                                    textAlign: TextAlign.center,
-                                  )),
+                              child: _dialogPill('Save draft',
+                                  key: const ValueKey('exit-draft'),
+                                  color: Colors.white.withOpacity(.12)),
                             ),
                       showSaveDraftOption == false
                           ? SizedBox()
-                          : SizedBox(
-                              height: 22,
-                              child: Divider(
-                                color: Colors.white10,
-                              ),
-                            ),
+                          : const SizedBox(height: 10),
 
                       ///cancel
                       //    AnimatedOnTapButton(
@@ -384,17 +368,9 @@ Future<bool> exitDialog({
                         onTap: () {
                           Navigator.of(dialogContext).pop(false);
                         },
-                        child: Container(
-                            width: MediaQuery.of(context).size.width / 1.9,
-                            child: const Text(
-                              'Cancel',
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.5),
-                              textAlign: TextAlign.center,
-                            )),
+                        child: _dialogPill('Keep editing',
+                            key: const ValueKey('exit-keep'),
+                            color: Colors.transparent),
                       ),
                     ],
                   ),
@@ -403,6 +379,22 @@ Future<bool> exitDialog({
             )),
       )) ??
       false;
+}
+
+Widget _dialogPill(String label, {Key? key, required Color color}) {
+  return Container(
+    key: key,
+    height: 48,
+    width: double.infinity,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Text(label,
+        style: const TextStyle(
+            fontSize: 15.5, color: Colors.white, fontWeight: FontWeight.w700)),
+  );
 }
 
 _resetDefaults({required BuildContext context}) {
