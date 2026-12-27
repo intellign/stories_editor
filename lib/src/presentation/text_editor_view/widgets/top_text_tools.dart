@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:stories_editor/src/domain/providers/notifiers/text_editing_notifier.dart';
-import 'package:stories_editor/src/presentation/widgets/tool_button.dart';
+import 'package:stories_editor/src/presentation/widgets/editor_glass.dart';
 import 'package:stories_editor/src/domain/providers/notifiers/control_provider.dart';
 
 class TopTextTools extends StatelessWidget {
@@ -10,133 +10,105 @@ class TopTextTools extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var _controlProvider = Provider.of<ControlNotifier>(context, listen: false);
-    return Consumer<TextEditingNotifier>(
-      builder: (context, editorNotifier, child) {
+    return Consumer2<TextEditingNotifier, ControlNotifier>(
+      builder: (context, editorNotifier, controlProvider, child) {
+        Widget tool(String key, IconData icon, VoidCallback onTap,
+                {bool selected = false, String? tip}) =>
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Tooltip(
+                message: tip ?? '',
+                child: GlassToolButton(
+                  key: ValueKey('text-$key'),
+                  icon: icon,
+                  size: 40,
+                  selected: selected,
+                  onTap: onTap,
+                ),
+              ),
+            );
+
         // One centred row of tools, docked above the keyboard by TextEditor.
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  /// font family / font color
-                  ToolButton(
-                    onTap: () {
-                      editorNotifier.isFontFamily =
-                          !editorNotifier.isFontFamily;
-                      editorNotifier.isTextAnimation = false;
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (editorNotifier.fontFamilyController.hasClients) {
-                          editorNotifier.fontFamilyController.animateToPage(
-                              editorNotifier.fontFamilyIndex,
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeIn);
-                        }
-                      });
-                    },
-                    child: Transform.scale(
-                        scale: !editorNotifier.isFontFamily ? 0.8 : 1.3,
-                        child: !editorNotifier.isFontFamily
-                            ? const ImageIcon(
-                                AssetImage('assets/icons/text.png',
-                                    package: 'stories_editor'),
-                                size: 20,
-                                color: Colors.white,
-                              )
-                            : Image.asset(
-                                'assets/icons/circular_gradient.png',
-                                package: 'stories_editor',
-                              )),
-                  ),
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: .30),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: Colors.white.withValues(alpha: .10)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                /// font family / font color: shows what a tap switches to
+                tool(
+                    'font',
+                    editorNotifier.isFontFamily
+                        ? Icons.palette_rounded
+                        : Icons.font_download_rounded, () {
+                  editorNotifier.isFontFamily = !editorNotifier.isFontFamily;
+                  editorNotifier.isTextAnimation = false;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (editorNotifier.fontFamilyController.hasClients) {
+                      editorNotifier.fontFamilyController.animateToPage(
+                          editorNotifier.fontFamilyIndex,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeIn);
+                    }
+                  });
+                }, tip: editorNotifier.isFontFamily ? 'Colours' : 'Fonts'),
 
-                  /// text align
-                  ToolButton(
-                    onTap: editorNotifier.onAlignmentChange,
-                    child: Transform.scale(
-                        scale: 0.8,
-                        child: Icon(
-                          editorNotifier.textAlign == TextAlign.center
-                              ? Icons.format_align_center
-                              : editorNotifier.textAlign == TextAlign.right
-                                  ? Icons.format_align_right
-                                  : Icons.format_align_left,
-                          color: Colors.white,
-                        )),
-                  ),
+                /// text align
+                tool(
+                    'align',
+                    editorNotifier.textAlign == TextAlign.center
+                        ? Icons.format_align_center_rounded
+                        : editorNotifier.textAlign == TextAlign.right
+                            ? Icons.format_align_right_rounded
+                            : Icons.format_align_left_rounded,
+                    editorNotifier.onAlignmentChange,
+                    tip: 'Align'),
 
-                  /// background color
-                  ToolButton(
-                    onTap: editorNotifier.onBackGroundChange,
-                    child: Transform.scale(
-                        scale: 0.7,
-                        child: const Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(left: 5, bottom: 3),
-                            child: ImageIcon(
-                              AssetImage('assets/icons/font_backGround.png',
-                                  package: 'stories_editor'),
-                              color: Colors.white,
-                            ),
-                          ),
-                        )),
-                  ),
-                  ToolButton(
-                    onTap: () {
-                      editorNotifier.isTextAnimation =
-                          !editorNotifier.isTextAnimation;
+                /// background behind the text
+                tool('background', Icons.format_color_fill_rounded,
+                    editorNotifier.onBackGroundChange,
+                    tip: 'Background'),
 
-                      /// animate to selected animation page
-                      if (editorNotifier.isTextAnimation) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (editorNotifier
-                              .textAnimationController.hasClients) {
-                            editorNotifier.textAnimationController
-                                .animateToPage(
-                                    editorNotifier.fontAnimationIndex,
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeIn);
-                          }
-                        });
-                      } else {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (editorNotifier.fontFamilyController.hasClients) {
-                            editorNotifier.fontFamilyController.animateToPage(
-                                editorNotifier.fontFamilyIndex,
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeIn);
-                          }
-                        });
+                /// animation
+                tool('animation', Icons.animation_rounded, () {
+                  editorNotifier.isTextAnimation =
+                      !editorNotifier.isTextAnimation;
+
+                  /// animate to selected animation page
+                  if (editorNotifier.isTextAnimation) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (editorNotifier.textAnimationController.hasClients) {
+                        editorNotifier.textAnimationController.animateToPage(
+                            editorNotifier.fontAnimationIndex,
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeIn);
                       }
-                    },
-                    child: Transform.scale(
-                        scale: 0.7,
-                        child: const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(0),
-                            child: ImageIcon(
-                              AssetImage('assets/icons/video_trim.png',
-                                  package: 'stories_editor'),
-                              color: Colors.white,
-                            ),
-                          ),
-                        )),
-                  ),
-                  ToolButton(
-                    onTap: () {
-                      _controlProvider.isTextShadow =
-                          !_controlProvider.isTextShadow;
-                    },
-                    child: Transform.scale(
-                        scale: 0.8,
-                        child: Icon(
-                          Icons.wb_shade_rounded,
-                          color: _controlProvider.isTextShadow == true
-                              ? Colors.red
-                              : Colors.white,
-                        )),
-                  ),
-                ],
+                    });
+                  } else {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (editorNotifier.fontFamilyController.hasClients) {
+                        editorNotifier.fontFamilyController.animateToPage(
+                            editorNotifier.fontFamilyIndex,
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeIn);
+                      }
+                    });
+                  }
+                }, selected: editorNotifier.isTextAnimation, tip: 'Animate'),
+
+                /// text shadow
+                tool('shadow', Icons.wb_shade_rounded, () {
+                  controlProvider.isTextShadow = !controlProvider.isTextShadow;
+                }, selected: controlProvider.isTextShadow, tip: 'Shadow'),
+              ],
+            ),
           ),
         );
       },

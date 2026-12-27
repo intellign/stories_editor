@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:stories_editor/src/domain/providers/notifiers/control_provider.dart';
 import 'package:stories_editor/src/domain/providers/notifiers/text_editing_notifier.dart';
 import 'package:stories_editor/src/presentation/widgets/animated_onTap_button.dart';
+import 'package:stories_editor/src/presentation/widgets/editor_glass.dart';
 
 class FontSelector extends StatelessWidget {
   const FontSelector({Key? key}) : super(key: key);
@@ -40,11 +41,18 @@ class FontSelector extends StatelessWidget {
                   alignment: Alignment.center,
                   margin: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
+                      gradient: index == editorNotifier.fontFamilyIndex
+                          ? editorGradient
+                          : null,
                       color: index == editorNotifier.fontFamilyIndex
-                          ? Colors.white
-                          : Colors.black.withOpacity(0.4),
+                          ? null
+                          : Colors.black.withOpacity(0.38),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white)),
+                      border: Border.all(
+                          color: Colors.white.withOpacity(
+                              index == editorNotifier.fontFamilyIndex
+                                  ? 0
+                                  : .22))),
                   child: Center(
                     child: Text(
                       'Aa',
@@ -54,9 +62,7 @@ class FontSelector extends StatelessWidget {
                                   ? null
                                   : 'stories_editor')
                           .copyWith(
-                              color: index == editorNotifier.fontFamilyIndex
-                                  ? Colors.red
-                                  : Colors.white,
+                              color: Colors.white,
                               fontWeight: FontWeight.bold),
                     ),
                   ),

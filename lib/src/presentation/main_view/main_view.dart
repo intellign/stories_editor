@@ -35,10 +35,10 @@ import 'package:stories_editor/src/presentation/utils/modal_sheets.dart';
 import 'package:stories_editor/src/presentation/widgets/animated_onTap_button.dart';
 import 'package:stories_editor/src/presentation/widgets/scrollable_pageView.dart';
 import 'package:gallery_media_picker/src/presentation/pages/gallery_media_picker_controller.dart';
-import 'package:stories_editor/src/presentation/widgets/circularButtonDesign.dart';
 import 'package:giphy_get/giphy_get.dart';
 
 import 'package:stories_editor/src/presentation/utils/storiesCameraFeature.dart';
+import 'package:stories_editor/src/presentation/widgets/editor_glass.dart';
 import 'package:video_player/video_player.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/rendering.dart';
@@ -510,7 +510,9 @@ class _MainViewState extends State<MainView> {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        CircularButtonDesign(
+        _mediaTile(
+            key: const ValueKey('add-camera'),
+            label: isVideo ? 'Record' : 'Camera',
             onTap: () async {
               Navigator.of(context).pop();
               await Future.delayed(Duration(milliseconds: 200));
@@ -524,11 +526,11 @@ class _MainViewState extends State<MainView> {
                   : StoriesCameraFeature.onTakePictureButtonPressed(
                       context, itemProvider));
             },
-            whiteTheme: !whiteTheme,
-            icon: Icons.camera_alt_rounded),
-        CircularButtonDesign(
-          whiteTheme: !whiteTheme,
-          icon: Icons.photo_rounded,
+            icon: isVideo ? Icons.videocam_rounded : Icons.camera_alt_rounded),
+        _mediaTile(
+          key: const ValueKey('add-gallery'),
+          label: 'Gallery',
+          icon: Icons.photo_library_rounded,
           onTap: () async {
             /// scroll to gridView page
 
@@ -541,14 +543,54 @@ class _MainViewState extends State<MainView> {
                 curve: Curves.ease);
           },
         ),
-        CircularButtonDesign(
+        _mediaTile(
+            key: const ValueKey('add-music'),
+            label: 'Music',
             onTap: () {
               Fluttertoast.showToast(
-                  msg: '⚠️⚠️', gravity: ToastGravity.CENTER); //'Error'
+                  msg: 'Music is coming soon', gravity: ToastGravity.CENTER);
             },
-            whiteTheme: !whiteTheme,
             icon: Icons.music_note_rounded),
       ],
+    );
+  }
+
+  /// One of the add-media choices: a gradient circle with a label.
+  Widget _mediaTile(
+      {Key? key,
+      required String label,
+      required IconData icon,
+      required VoidCallback onTap}) {
+    return GestureDetector(
+      key: key,
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: editorGradient,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                    color: editorBlue.withOpacity(.35),
+                    blurRadius: 14,
+                    offset: const Offset(0, 5)),
+              ],
+            ),
+            child: Icon(icon, color: Colors.white, size: 26),
+          ),
+          const SizedBox(height: 8),
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600)),
+        ]),
+      ),
     );
   }
 
@@ -567,20 +609,17 @@ class _MainViewState extends State<MainView> {
             controlNotifier.multiForNow = false;
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: Colors.white,
-                  width: 1.2,
-                )),
+                color: Colors.black.withOpacity(.45),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: Colors.white.withOpacity(.16))),
             child: const Text(
               'Cancel',
               style: TextStyle(
                   color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w400),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700),
             ),
           ),
         ),

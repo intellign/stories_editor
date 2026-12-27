@@ -6,6 +6,7 @@ import 'package:stories_editor/src/domain/providers/notifiers/control_provider.d
 import 'package:stories_editor/src/domain/providers/notifiers/text_editing_notifier.dart';
 import 'package:stories_editor/src/presentation/utils/constants/app_enums.dart';
 import 'package:stories_editor/src/presentation/widgets/animated_onTap_button.dart';
+import 'package:stories_editor/src/presentation/widgets/editor_glass.dart';
 
 class AnimationSelector extends StatelessWidget {
   const AnimationSelector({Key? key}) : super(key: key);
@@ -41,11 +42,18 @@ class AnimationSelector extends StatelessWidget {
                   alignment: Alignment.center,
                   margin: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
+                      gradient: index == editorNotifier.fontAnimationIndex
+                          ? editorGradient
+                          : null,
                       color: index == editorNotifier.fontAnimationIndex
-                          ? Colors.white
-                          : Colors.black.withOpacity(0.4),
+                          ? null
+                          : Colors.black.withOpacity(0.38),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white)),
+                      border: Border.all(
+                          color: Colors.white.withOpacity(
+                              index == editorNotifier.fontAnimationIndex
+                                  ? 0
+                                  : .22))),
                   child: DefaultTextStyle(
                     style: TextStyle(
                             fontFamily: controlNotifier
@@ -54,9 +62,7 @@ class AnimationSelector extends StatelessWidget {
                                 ? null
                                 : 'stories_editor')
                         .copyWith(
-                            color: index == editorNotifier.fontAnimationIndex
-                                ? Colors.red
-                                : Colors.white,
+                            color: Colors.white,
                             fontWeight: FontWeight.bold),
                     child: editorNotifier.animationList[index] ==
                             TextAnimationType.none

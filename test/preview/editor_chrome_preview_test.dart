@@ -19,6 +19,7 @@ import 'package:stories_editor/src/domain/models/editable_items.dart';
 import 'package:stories_editor/src/presentation/bar_tools/bottom_tools.dart';
 import 'package:stories_editor/src/presentation/bar_tools/top_tools.dart';
 import 'package:stories_editor/src/presentation/painting_view/widgets/top_painting_tools.dart';
+import 'package:stories_editor/src/presentation/text_editor_view/TextEditor.dart';
 
 Future<void> _font(String family, List<String> files) async {
   final loader = FontLoader(family);
@@ -44,7 +45,7 @@ void main() {
     }
   });
 
-  for (final mode in ['main', 'paint', 'exit']) {
+  for (final mode in ['main', 'paint', 'exit', 'text']) {
     testWidgets('editor chrome, $mode', (tester) async {
       tester.view.physicalSize = const Size(390 * 2, 844 * 2);
       tester.view.devicePixelRatio = 2;
@@ -68,9 +69,10 @@ void main() {
       await tester.pumpWidget(RepaintBoundary(
         key: shot,
         child: MediaQuery(
-          data: const MediaQueryData(
-              size: Size(390, 844),
-              padding: EdgeInsets.only(top: 47, bottom: 34)),
+          data: MediaQueryData(
+              size: const Size(390, 844),
+              padding: const EdgeInsets.only(top: 47, bottom: 34),
+              viewInsets: EdgeInsets.only(bottom: mode == 'text' ? 300 : 0)),
           child: MultiProvider(
             providers: [
               ChangeNotifierProvider.value(value: control),
@@ -87,6 +89,7 @@ void main() {
                 theme: ThemeData(fontFamily: 'Roboto'),
                 home: Scaffold(
                   backgroundColor: Colors.black,
+                  resizeToAvoidBottomInset: false,
                   body: Builder(
                       builder: (context) => Stack(children: [
                             Offstage(
@@ -114,7 +117,16 @@ void main() {
                                 ),
                               ),
                             ),
-                            if (mode != 'paint')
+                            if (mode == 'text') ...[
+                              TextEditor(context: context),
+                              Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  height: 300,
+                                  child: Container(
+                                      color: const Color(0xFF2B2C31))),
+                            ] else if (mode != 'paint')
                               Align(
                                   alignment: Alignment.topCenter,
                                   child: TopTools(
@@ -123,15 +135,16 @@ void main() {
                               const Align(
                                   alignment: Alignment.topCenter,
                                   child: SafeArea(child: TopPaintingTools())),
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: 20,
-                              child: BottomTools(
-                                  contentKey: key,
-                                  onDone: (_) {},
-                                  showAddMoreMediaF: () {}),
-                            ),
+                            if (mode != 'text')
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 20,
+                                child: BottomTools(
+                                    contentKey: key,
+                                    onDone: (_) {},
+                                    showAddMoreMediaF: () {}),
+                              ),
                           ])),
                 ),
               ),

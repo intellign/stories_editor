@@ -15,77 +15,59 @@ class ColorSelector extends StatelessWidget {
     return Consumer3<ControlNotifier, TextEditingNotifier, PaintingNotifier>(
       builder:
           (context, controlProvider, editorProvider, paintingProvider, child) {
-        return Container(
-          height: screenUtil.screenWidth * 0.1,
+        final selected = controlProvider.isPainting
+            ? paintingProvider.lineColor
+            : editorProvider.textColor;
+        return SizedBox(
+          height: 48,
           width: screenUtil.screenWidth,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.only(left: 5, right: 5),
-          child: Row(
-            children: [
-              /// current selected color
-              Container(
-                height: 120.w,
-                width: 120.w,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                    color: controlProvider.isPainting
-                        ? controlProvider.colorList![paintingProvider.lineColor]
-                        : controlProvider.colorList![editorProvider.textColor],
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5)),
-                child: ImageIcon(
-                  const AssetImage('assets/icons/pickColor.png',
-                      package: 'stories_editor'),
-                  color: controlProvider.isPainting
-                      ? (paintingProvider.lineColor == 0
-                          ? Colors.black
-                          : Colors.white)
-                      : (editorProvider.textColor == 0
-                          ? Colors.black
-                          : Colors.white),
-                  size: 20,
-                ),
-              ),
-
-              /// color list
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.only(bottom: 5),
-                  child: Row(
-                    children: [
-                      ...controlProvider.colorList!.map((color) {
-                        final int index =
-                            controlProvider.colorList!.indexOf(color);
-                        return AnimatedOnTapButton(
-                          onTap: () {
-                            if (controlProvider.isPainting) {
-                              paintingProvider.lineColor = index;
-                            } else {
-                              editorProvider.textColor = index;
-                            }
-                          },
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 10.w),
-                            child: Container(
-                              height: 100.w,
-                              width: 100.w,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                  color: controlProvider.colorList![index],
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: Colors.white, width: 1.5)),
-                            ),
-                          ),
-                        );
-                      })
-                    ],
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            itemCount: controlProvider.colorList!.length,
+            itemBuilder: (context, index) {
+              final on = index == selected;
+              return AnimatedOnTapButton(
+                key: ValueKey('colour-$index'),
+                onTap: () {
+                  if (controlProvider.isPainting) {
+                    paintingProvider.lineColor = index;
+                  } else {
+                    editorProvider.textColor = index;
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: Center(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      curve: Curves.easeOutBack,
+                      width: on ? 38 : 28,
+                      height: on ? 38 : 28,
+                      padding: EdgeInsets.all(on ? 3 : 0),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: Colors.white, width: on ? 2.5 : 2),
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.black.withValues(alpha: .25),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2)),
+                        ],
+                      ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: controlProvider.colorList![index],
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              );
+            },
           ),
         );
       },

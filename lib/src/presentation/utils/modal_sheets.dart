@@ -140,8 +140,8 @@ showAddMoreMedia(BuildContext context, ScrollNotifier scrollNotifier,
                         maxWidth: MediaQuery.of(context).size.width),
                     decoration: BoxDecoration(
                         borderRadius: const BorderRadius.only(
-                            topRight: Radius.circular(16),
-                            topLeft: Radius.circular(16)),
+                            topRight: Radius.circular(28),
+                            topLeft: Radius.circular(28)),
                         boxShadow: [
                           BoxShadow(
                               blurRadius: 10,
@@ -152,8 +152,8 @@ showAddMoreMedia(BuildContext context, ScrollNotifier scrollNotifier,
                         ]),
                     child: ClipRRect(
                       borderRadius: const BorderRadius.only(
-                          topRight: Radius.circular(16),
-                          topLeft: Radius.circular(16)),
+                          topRight: Radius.circular(28),
+                          topLeft: Radius.circular(28)),
                       child: BackdropFilter(
                           filter: ui.ImageFilter.blur(
                             sigmaX: 10.0,
@@ -163,10 +163,10 @@ showAddMoreMedia(BuildContext context, ScrollNotifier scrollNotifier,
                             decoration: BoxDecoration(
                                 color:
                                     (whiteTheme ? Colors.white : Colors.black)
-                                        .withOpacity(0.5),
+                                        .withOpacity(0.62),
                                 borderRadius: const BorderRadius.only(
-                                    topRight: Radius.circular(16),
-                                    topLeft: Radius.circular(16)),
+                                    topRight: Radius.circular(28),
+                                    topLeft: Radius.circular(28)),
                                 border: Border.all(
                                   width: 1.5,
                                   color: Colors.transparent,
@@ -189,9 +189,13 @@ showAddMoreMedia(BuildContext context, ScrollNotifier scrollNotifier,
                                     Radius.circular(10))),
                           ),
                         ),
-                        const SizedBox(
-                          height: 40,
-                        ),
+                        const SizedBox(height: 16),
+                        Text('Add to your story',
+                            style: TextStyle(
+                                color: whiteTheme ? Colors.black : Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 12),
                         addMediaTopWidget,
                       ],
                     ),
