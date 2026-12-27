@@ -64,20 +64,36 @@ class DeleteItem extends StatelessWidget {
                         : const SizedBox(),
                   ),
                   AnimatedContainer(
+                    key: const ValueKey('editor-bin'),
                     alignment: Alignment.center,
                     duration: animationsDuration,
-                    height: isDeletePosition ? 55.0 : 45,
-                    width: isDeletePosition ? 55.0 : 45,
+                    curve: Curves.easeOutBack,
+                    height: isDeletePosition ? 64.0 : 48,
+                    width: isDeletePosition ? 64.0 : 48,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.35),
-                      border: Border.all(color: Colors.white),
-                      borderRadius: BorderRadius.circular(50),
+                      color: isDeletePosition
+                          ? const Color(0xFFFF4D5E)
+                          : Colors.black.withOpacity(0.45),
+                      border: Border.all(
+                          color: Colors.white
+                              .withOpacity(isDeletePosition ? 0 : .22)),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                            color: (isDeletePosition
+                                    ? const Color(0xFFFF4D5E)
+                                    : Colors.black)
+                                .withOpacity(.35),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4)),
+                      ],
                     ),
-                    child: const ImageIcon(
-                      AssetImage('assets/icons/trash.png',
-                          package: 'stories_editor'),
+                    child: Icon(
+                      isDeletePosition
+                          ? Icons.delete_rounded
+                          : Icons.delete_outline_rounded,
                       color: Colors.white,
-                      size: 23,
+                      size: isDeletePosition ? 28 : 23,
                     ),
                   ),
                 ],
